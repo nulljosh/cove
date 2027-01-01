@@ -1407,3 +1407,10 @@ test("a photo comes back byte for byte, and one person's photo space has an end"
   assert.match(full.error, /photo space/);
   assert.equal((await upload(env, "u-ben")).status, 200, "your full space is yours alone");
 });
+
+test("a forgotten password can be asked for and set from the front door", () => {
+  const app = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  assert.match(app, /resetPasswordForEmail\(email\.value, \{ redirectTo: location\.origin \}\)/);
+  assert.match(app, /PASSWORD_RECOVERY/);
+  assert.match(app, /updateUser\(\{ password/);
+});

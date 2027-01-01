@@ -60,7 +60,8 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 
 ## Then
 - [ ] Real iPhone and Android apps
-- [ ] Forgotten password and sign in with Apple, once jaybulb-api has them on the web
+- [x] Forgotten password (2027-01-01)
+- [ ] Sign in with Apple, once jaybulb-api has it on the web
 
 ## Never
 - ~~Ranked feed~~, ~~ads~~, ~~follower counts~~, ~~people you may know~~, ~~streaks~~, ~~public pages for brands~~, ~~a marketplace~~
