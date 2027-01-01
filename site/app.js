@@ -142,6 +142,7 @@ function door() {
   const pass = h("input", { type: "password", name: "password", autocomplete: "current-password", required: true, minlength: 8 });
   const enter = act(async (e) => {
     err.textContent = "";
+    err.className = "error";
     const fresh = e.submitter?.value === "new";
     const r = fresh
       ? await sb.auth.signUp({ email: email.value, password: pass.value, options: { emailRedirectTo: location.origin } })
@@ -171,8 +172,32 @@ function door() {
         err,
         h("button", { class: "btn", value: "in" }, "Sign in"),
         h("button", { class: "btn quiet", value: "new" }, "Create an account"),
+        h("button", { class: "link", type: "button", onclick: act(async () => {
+          if (!email.value || !email.checkValidity()) { err.textContent = "Type your email above first."; return email.focus(); }
+          const r = await sb.auth.resetPasswordForEmail(email.value, { redirectTo: location.origin });
+          err.className = r.error ? "error" : "note"; // good news isn't red
+          err.textContent = r.error ? r.error.message : "If there is an account for that email, a link to set a new password is on its way.";
+        }) }, "Forgot your password?"),
         h("p", { class: "note" }, "For people 13 and up. Making an account means you agree to the ", h("a", { href: "/rules" }, "rules"), ". Here is ", h("a", { href: "/privacy" }, "what Cove keeps"), ".")),
       dev))));
+}
+
+// came here from the link in a "forgot your password" email
+let recovering = false;
+function newPassword() {
+  const err = h("p", { class: "error", role: "alert" });
+  const pass = h("input", { type: "password", name: "password", autocomplete: "new-password", required: true, minlength: 8 });
+  app.replaceChildren(shell(null, h("form", { class: "card stack", onsubmit: act(async (e) => {
+    e.preventDefault();
+    err.textContent = "";
+    const r = await sb.auth.updateUser({ password: pass.value });
+    if (r.error) { err.textContent = r.error.message; return; }
+    recovering = false; start();
+  }) },
+    h("h3", {}, "Pick a new password"),
+    h("label", {}, "At least 8 characters", pass),
+    err,
+    h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => { recovering = false; start(); } }, "Never mind"), h("button", { class: "btn" }, "Save and come in")))));
 }
 
 function welcome() {
@@ -685,7 +710,9 @@ async function route() {
   }
 }
 async function start() {
-  if (!(await token())) return door();
+  const signedIn = await token();
+  if (recovering) return;
+  if (!signedIn) return door();
   try {
     const who = await api("GET", "/me");
     if (who.new) { me = null; return welcome(); }
@@ -695,6 +722,7 @@ async function start() {
   } catch (e) { if (e.status === 401) { delete localStorage.coveDev; await sb.auth.signOut?.(); } door(); if (e.status === 503) app.querySelector(".door .error").textContent = e.message; }
 }
 if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
-addEventListener("hashchange", route);
+addEventListener("hashchange", () => { if (!recovering) route(); });
+sb.auth.onAuthStateChange?.((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; me = null; newPassword(); } });
 start();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {}); // not in dev, where a kept copy only gets in the way
