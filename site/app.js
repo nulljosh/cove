@@ -225,7 +225,7 @@ function shell(here, ...content) {
         link("#/friends", "Friends", "friends", shell.waiting),
         link("#/news", "News", "news", shell.fresh, "Something new from a friend"),
         link("#/chat", "Chat", "chat", shell.unread, "A friend wrote to you"),
-        me.staff && link("#/reports", "Reports", "reports"),
+        me.staff && link("#/reports", "Reports", "reports", shell.reported, "A report is waiting"),
         link(`#/u/${me.handle}`, "Me", "me")))),
     h("main", {}, content),
     h("footer", { class: "foot" }, h("a", { href: "/rules" }, "Rules"), h("a", { href: "/privacy" }, "Privacy")));
@@ -698,6 +698,7 @@ async function route() {
   try {
     const [asks, fresh, mail, circles, plans] = await Promise.all([api("GET", "/friends"), api("GET", "/news"), api("GET", "/messages"), api("GET", "/groups"), api("GET", "/events")]);
     shell.waiting = asks.incoming.length > 0 || circles.invites.length > 0 || plans.asking; shell.fresh = fresh.fresh; shell.unread = mail.fresh && !(page === "chat" && arg);
+    if (me.staff) shell.reported = (await api("GET", "/reports")).reports.length > 0; // "a real person reads every report" (RULES.md)
     const view = page === "friends" || page === "find" ? await friends() : page === "news" ? await news() : page === "saved" ? await saved() : page === "p" && arg ? await postPage(arg) : page === "send" && arg ? await sendPost(arg) : page === "chat" ? (arg ? await chat(arg) : await chats()) : page === "i" && arg ? await invitePage(arg) : page === "g" && arg ? await groupPage(arg) : page === "e" && arg ? (arg === "new" ? await eventForm(null, extra) : arg === "edit" ? await eventForm(extra) : await eventPage(arg)) : page === "reports" && me.staff ? await reports() : page === "u" && arg ? (extra === "photos" ? await photosPage(arg) : await profile(arg)) : await home();
     const y = scrollY;
     app.replaceChildren(view);
