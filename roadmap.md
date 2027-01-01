@@ -54,7 +54,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 
 ## Before anyone real signs up
 - [x] First deploy: D1, cove.jaybulb.com (2027-01-01)
-- [ ] Own repo, out of labs
+- [x] Own repo, out of labs (2027-01-01)
 - [ ] Move photos to R2 once it is switched on for the account (until then D1, 200 MB a person)
 - [ ] Tell staff a report is waiting
 

@@ -12,9 +12,11 @@ Cove is a small network for people you have actually met. Two people both say ye
 
 That's it. That's the whole product.
 
+<img src="docs/door.png" width="720" alt="The front door of Cove">
+
 Most networks are a stage. Cove is a kitchen table. Nobody counts who showed up.
 
-It starts with posts, likes, replies and friends. Photos, messages, groups and events come next, each one only if it passes the test in [SOUL.md](SOUL.md). The rules for people and for builders are in [RULES.md](RULES.md).
+It has posts, photos, replies, friends, messages, groups and events. Anything new has to pass the test in [SOUL.md](SOUL.md). The rules for people and for builders are in [RULES.md](RULES.md).
 
 ## Run it
 
