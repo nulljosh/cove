@@ -182,7 +182,7 @@ function door() {
       dev))));
 }
 
-// came here from the link in a "forgot your password" email
+// from the link in a "forgot your password" email, or "Change password" on your own page
 let recovering = false;
 function newPassword() {
   const err = h("p", { class: "error", role: "alert" });
@@ -195,6 +195,7 @@ function newPassword() {
     recovering = false; start();
   }) },
     h("h3", {}, "Pick a new password"),
+    h("p", { class: "note" }, "Your other devices will be signed out."),
     h("label", {}, "At least 8 characters", pass),
     err,
     h("div", { class: "end" }, h("button", { class: "link", type: "button", onclick: () => { recovering = false; start(); } }, "Never mind"), h("button", { class: "btn" }, "Save and come in")))));
@@ -643,6 +644,7 @@ async function profile(handle) {
         const a = h("a", { href: URL.createObjectURL(file), download: `cove-${p.handle}.json` });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }) }, "Download everything I wrote"),
+      h("button", { class: "link", onclick: () => { recovering = true; newPassword(); } }, "Change password"),
       h("button", { class: "link", onclick: act(async () => {
         if (!confirm("Delete your Cove account? Every post, reply and like of yours is erased for good, and your friends list with it. This can't be undone.")) return;
         await api("DELETE", "/me"); await leave();
@@ -723,7 +725,7 @@ async function start() {
   } catch (e) { if (e.status === 401) { delete localStorage.coveDev; await sb.auth.signOut?.(); } door(); if (e.status === 503) app.querySelector(".door .error").textContent = e.message; }
 }
 if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
-addEventListener("hashchange", () => { if (!recovering) route(); });
+addEventListener("hashchange", () => { if (me) recovering = false; if (!recovering) route(); }); // the menu still works while changing it
 sb.auth.onAuthStateChange?.((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; me = null; newPassword(); } });
 start();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {}); // not in dev, where a kept copy only gets in the way
