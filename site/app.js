@@ -78,7 +78,7 @@ function viewer(ids, at, words = {}) {
 
 const face = (p, size = "") => {
   const el = h("span", { class: `face ${size}`, "aria-hidden": "true" }, p.face ? pic(p.face) : (p.name || p.handle).trim().slice(0, 1).toUpperCase());
-  el.style.setProperty("--hue", [...p.handle].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7));
+  el.style.setProperty("--hue", [212, 196, 152, 28, 8][[...p.handle].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7) % 5]); // blue, sea, green, orange, red: never purple
   return el;
 };
 const ago = (t) => {
