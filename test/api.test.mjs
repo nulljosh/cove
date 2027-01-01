@@ -1420,3 +1420,8 @@ test("staff get a dot when a report is waiting", () => {
   assert.match(app, /if \(me\.staff\) shell\.reported = /);
   assert.match(app, /"reports", shell\.reported, "A report is waiting"/);
 });
+
+test("you can change your password from your own page", () => {
+  const app = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  assert.match(app, /recovering = true; newPassword\(\); \} \}, "Change password"\)/);
+});
