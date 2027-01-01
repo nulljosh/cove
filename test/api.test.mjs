@@ -1414,3 +1414,9 @@ test("a forgotten password can be asked for and set from the front door", () => 
   assert.match(app, /PASSWORD_RECOVERY/);
   assert.match(app, /updateUser\(\{ password/);
 });
+
+test("staff get a dot when a report is waiting", () => {
+  const app = readFileSync(new URL("../site/app.js", import.meta.url), "utf8");
+  assert.match(app, /if \(me\.staff\) shell\.reported = /);
+  assert.match(app, /"reports", shell\.reported, "A report is waiting"/);
+});
