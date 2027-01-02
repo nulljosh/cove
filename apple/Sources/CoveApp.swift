@@ -30,6 +30,7 @@ struct CoveApp: App {
                     TabView(selection: $tab) {
                         Home().tabItem { Label("Home", systemImage: "house") }.tag("home")
                         FriendsList().tabItem { Label("Friends", systemImage: "person.2") }.tag("friends")
+                        GroupsList().tabItem { Label("Groups", systemImage: "person.3") }.tag("groups")
                         ChatList().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }.tag("chat")
                         EventsList().tabItem { Label("Events", systemImage: "calendar") }.tag("events")
                     }
@@ -50,8 +51,8 @@ final class Store {
     enum Screen { case loading, door, welcome, home }
     var screen = Screen.loading
     var posts: [Post] = []
-    /// The posts on the person page that's open.
-    var theirs: [Post] = []
+    /// The posts on each person or group page, by page.
+    var shelves: [String: [Post]] = [:]
     var more = false
     var error: String?
 
@@ -104,19 +105,19 @@ final class Store {
         await attempt {
             _ = try await API.shared.call("DELETE", "/posts/\(id)")
             posts = posts.filter { $0.id != id }
-            theirs = theirs.filter { $0.id != id }
+            shelves = shelves.mapValues { $0.filter { $0.id != id } }
         }
     }
 
     private func swap(in post: Post) {
         posts = posts.map { $0.id == post.id ? post : $0 }
-        theirs = theirs.map { $0.id == post.id ? post : $0 }
+        shelves = shelves.mapValues { $0.map { $0.id == post.id ? post : $0 } }
     }
 
     func leave() async {
         await API.shared.signOut()
         posts = []
-        theirs = []
+        shelves = [:]
         screen = .door
     }
 }

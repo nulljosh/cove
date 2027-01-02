@@ -20,6 +20,9 @@ as ben POST /messages/ana '{"body":"Saving a jar for you."}'
 as ben POST /events "{\"title\":\"Soup night\",\"place\":\"Ben's porch\",\"note\":\"Bring a jar.\",\"at\":$(( ($(date +%s) + 172800) * 1000 )),\"guests\":[\"ana\"]}"
 as ben POST /posts/2/like
 as ben POST /posts/2/replies '{"body":"I have two jars."}'
+as ben POST /groups '{"name":"Flats walkers"}'
+as ben POST /groups/1/members/ana; as ana POST /groups/1/join
+as ben POST /posts '{"body":"Boots by the door. Meet at the red shed.","group":1}'
 
 DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 d=json.load(sys.stdin)["devices"]
@@ -36,5 +39,7 @@ shot home home dev:u-ana 45   # the first signed-in start on a cold simulator is
 shot friends friends dev:u-ana
 shot chat chat dev:u-ana
 shot events events dev:u-ana
+shot groups groups dev:u-ana
+COVE_OPEN=group shot group groups dev:u-ana 30   # the app was still starting at 12
 COVE_OPEN=news shot news home dev:u-ana
 COVE_OPEN=person shot person home dev:u-ana

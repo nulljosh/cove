@@ -10,6 +10,7 @@ struct Post: Codable, Identifiable {
     let id: Int; let body: String; let at: Double; let author: Person; let mine: Bool
     let liked: Bool; let likedBy: [Person]; let replies: [Reply]; let photos: [String]
     let photoWords: [String: String]?
+    let group: CoveGroup?
 }
 struct Feed: Codable { let posts: [Post]; let more: Bool }
 struct Me: Codable { let new: Bool?; let handle: String?; let name: String? }

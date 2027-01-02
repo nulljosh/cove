@@ -124,6 +124,7 @@ struct Visit: View {
 struct Write: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss
+    var group: Int?
     @State private var text = ""
     @State private var sending = false
     @State private var chosen: [PhotosPickerItem] = []
@@ -154,7 +155,9 @@ struct Write: View {
                                         guard let data = try await item.loadTransferable(type: Data.self), let jpeg = UIImage(data: data)?.smallJPEG() else { throw Problem(errorDescription: "One of those photos couldn't be read.") }
                                         photos.append(try await API.shared.upload(jpeg))
                                     }
-                                    _ = try await API.shared.call("POST", "/posts", ["body": text, "photos": photos])
+                                    var post: [String: Any] = ["body": text, "photos": photos]
+                                    if let group { post["group"] = group }
+                                    _ = try await API.shared.call("POST", "/posts", post)
                                     dismiss()
                                     try await store.reload()
                                 }
@@ -190,6 +193,7 @@ struct PostRow: View {
                     }
                     Text(Date(timeIntervalSince1970: post.at / 1000), format: .relative(presentation: .named))
                         .font(.caption).foregroundStyle(.secondary)
+                    if let group = post.group { Text("in \(group.name)").font(.caption).foregroundStyle(.secondary) }
                 }
                 Spacer()
                 if post.mine { own } else { safety }
@@ -233,7 +237,7 @@ struct PostRow: View {
                     await store.attempt {
                         _ = try await API.shared.call("POST", "/blocks/\(post.author.handle ?? "")")
                         try await store.reload()
-                        store.theirs.removeAll { $0.author.handle == post.author.handle }
+                        store.shelves = store.shelves.mapValues { $0.filter { $0.author.handle != post.author.handle } }
                     }
                 }
             }
