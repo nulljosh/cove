@@ -74,7 +74,7 @@ struct Home: View {
                 if store.more {
                     Button("Older posts") { Task { await store.older() } }
                 } else {
-                    Text(store.posts.isEmpty ? "It's quiet in here. Find friends on cove.jaybulb.com." : "You're all caught up.")
+                    Text(store.posts.isEmpty ? "It's quiet in here. Add a friend on the Friends tab." : "You're all caught up.")
                         .foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 }
             }
@@ -84,7 +84,7 @@ struct Home: View {
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
-                        Link("Friends and more", destination: URL(string: "https://cove.jaybulb.com")!)
+                        Link("More on the web", destination: URL(string: "https://cove.jaybulb.com")!)
                         Link("Rules", destination: URL(string: "https://cove.jaybulb.com/rules")!)
                         Link("Privacy", destination: URL(string: "https://cove.jaybulb.com/privacy")!)
                         Button("Sign out", role: .destructive) { Task { await store.leave() } }
@@ -142,13 +142,11 @@ struct PostRow: View {
     @State private var reply = ""
     @State private var blocking = false
 
-    private func name(_ p: Person) -> String { p.name ?? p.handle ?? "Someone" }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(name(post.author)).font(.headline)
+                    Text(post.author.display).font(.headline)
                     Text(Date(timeIntervalSince1970: post.at / 1000), format: .relative(presentation: .named))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -162,12 +160,12 @@ struct PostRow: View {
             } label: { Label(post.liked ? "Liked" : "Like", systemImage: post.liked ? "heart.fill" : "heart") }
             .buttonStyle(.borderless)
             if !post.likedBy.isEmpty {
-                Text(post.likedBy.map(name).formatted(.list(type: .and))).font(.caption).foregroundStyle(.secondary)
+                Text(post.likedBy.map(\.display).formatted(.list(type: .and))).font(.caption).foregroundStyle(.secondary)
             }
             ForEach(post.replies) { r in
-                Text("\(Text(name(r.author)).bold()) \(r.body)").font(.subheadline)
+                Text("\(Text(r.author.display).bold()) \(r.body)").font(.subheadline)
                     .contextMenu {
-                        if !r.mine { reasons { reason in await report("reply", r.id, reason) } }
+                        if !r.mine { Reasons { reason in Task { await report("reply", r.id, reason) } } }
                     }
             }
             TextField("Write a reply", text: $reply)
@@ -183,7 +181,7 @@ struct PostRow: View {
                 }
         }
         .padding(.vertical, 6)
-        .confirmationDialog("Block \(name(post.author))? Neither of you will see the other.", isPresented: $blocking, titleVisibility: .visible) {
+        .confirmationDialog("Block \(post.author.display)? Neither of you will see the other.", isPresented: $blocking, titleVisibility: .visible) {
             Button("Block", role: .destructive) {
                 Task {
                     await store.attempt {
@@ -197,16 +195,10 @@ struct PostRow: View {
 
     private var safety: some View {
         Menu {
-            Menu("Report post") { reasons { reason in await report("post", post.id, reason) } }
+            Menu("Report post") { Reasons { reason in Task { await report("post", post.id, reason) } } }
             Button("Block", role: .destructive) { blocking = true }
         } label: { Label("Report or block", systemImage: "ellipsis").labelStyle(.iconOnly) }
         .buttonStyle(.borderless)
-    }
-
-    private func reasons(_ send: @escaping (String) async -> Void) -> some View {
-        ForEach([("cruelty", "Cruel or threatening"), ("minors", "Sexual, involving a child"), ("private", "Someone's private things"), ("spam", "Selling or spam"), ("pretending", "Pretending to be someone"), ("other", "Something else")], id: \.0) { code, label in
-            Button(label) { Task { await send(code) } }
-        }
     }
 
     private func report(_ kind: String, _ id: Int, _ reason: String) async {

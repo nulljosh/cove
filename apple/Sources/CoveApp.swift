@@ -10,7 +10,12 @@ struct CoveApp: App {
                 case .loading: ProgressView()
                 case .door: Door()
                 case .welcome: Welcome()
-                case .home: Home()
+                case .home:
+                    TabView {
+                        Home().tabItem { Label("Home", systemImage: "house") }
+                        FriendsList().tabItem { Label("Friends", systemImage: "person.2") }
+                        ChatList().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }
+                    }
                 }
             }
             .environment(store)
