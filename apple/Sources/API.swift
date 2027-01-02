@@ -73,17 +73,32 @@ actor API {
         }
     }
 
+    /// A photo goes up as plain JPEG bytes and comes back as an id to put on a post.
+    func upload(_ jpeg: Data) async throws -> String {
+        struct Saved: Decodable { let id: String }
+        func once() async throws -> Data { try await send("POST", cove + "/photos", raw: jpeg, bearer: session?.access_token) }
+        do { return try JSONDecoder().decode(Saved.self, from: await once()).id }
+        catch let problem as Problem where problem.status == 401 {
+            try await refresh()
+            return try JSONDecoder().decode(Saved.self, from: await once()).id
+        }
+    }
+
     func get<T: Decodable>(_ path: String) async throws -> T {
         try JSONDecoder().decode(T.self, from: await call("GET", path))
     }
 
-    private func send(_ method: String, _ url: String, json: [String: Any]?, bearer: String?) async throws -> Data {
+    private func send(_ method: String, _ url: String, json: [String: Any]? = nil, raw: Data? = nil, bearer: String?) async throws -> Data {
         var request = URLRequest(url: URL(string: url)!)
         request.httpMethod = method
         if let bearer { request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
         if let json {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: json)
+        }
+        if let raw {
+            request.setValue("image/jpeg", forHTTPHeaderField: "Content-Type")
+            request.httpBody = raw
         }
         let (data, response) = try await URLSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
