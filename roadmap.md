@@ -72,6 +72,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
   - [x] iPhone: events, and saying you're going (2027-01-02)
   - [x] iPhone: News (2027-01-02)
   - [x] iPhone: friend pages, with mute and message (2027-01-02)
+  - [x] iPhone: groups (2027-01-02)
   - [ ] iPhone on the App Store
   - [ ] Android
 - [x] Forgotten password (2027-01-01)

@@ -32,8 +32,8 @@ struct PersonPage: View {
                     Button(member.muted == true ? "Unmute" : "Mute") { mute(member.muted == true) }
                 }
                 if member.relation == "friends" || member.relation == "self" {
-                    ForEach(store.theirs) { PostRow(post: $0, onTheirPage: true) }
-                    if store.theirs.isEmpty { Text("Nothing posted yet.").foregroundStyle(.secondary) }
+                    ForEach(store.shelves[handle] ?? []) { PostRow(post: $0, onTheirPage: true) }
+                    if (store.shelves[handle] ?? []).isEmpty { Text("Nothing posted yet.").foregroundStyle(.secondary) }
                 } else {
                     Text("Only friends see what they post.").foregroundStyle(.secondary)
                 }
@@ -55,7 +55,7 @@ struct PersonPage: View {
     private func load() async {
         await store.attempt {
             let found: Member = try await API.shared.get("/members/\(handle)")
-            store.theirs = found.posts ?? []
+            store.shelves[handle] = found.posts ?? []
             member = found
         }
     }
