@@ -19,4 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: brew install xcodegen
+      - run: echo "DEVELOPER_DIR=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer" >> "$GITHUB_ENV"   # the store takes only current SDKs
       - run: cd apple && xcodegen && xcodebuild -project Cove.xcodeproj -scheme Cove -destination 'generic/platform=iOS Simulator' -quiet CODE_SIGNING_ALLOWED=NO build
+      # unsigned on purpose: scripts/appstore.sh signs it on the Mac that holds the certificate
+      - run: |
+          cd apple && xcodebuild -project Cove.xcodeproj -scheme Cove -configuration Release -destination 'generic/platform=iOS' -derivedDataPath dd -quiet CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build
+          ditto -c -k --keepParent dd/Build/Products/Release-iphoneos/Cove.app "$RUNNER_TEMP/Cove-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-store, path: "${{ runner.temp }}/Cove-unsigned.zip", retention-days: 14 }
