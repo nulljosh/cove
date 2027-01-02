@@ -70,7 +70,7 @@ async function upload(blob) {
 function viewer(ids, at, words = {}) {
   const img = h("img", { alt: "" }), said = h("p", { class: "caption" });
   const show = (n) => { at = (n + ids.length) % ids.length; img.alt = words?.[ids[at]] ?? ""; said.textContent = img.alt; said.hidden = !img.alt; photoUrl(ids[at]).then((u) => { img.src = u; }); };
-  const close = () => { box.remove(); removeEventListener("keydown", keys); };
+  const close = () => { box.remove(); removeEventListener("keydown", keys); removeEventListener("hashchange", close); }; // Back leaves the page, so the photo goes too
   const keys = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowRight") show(at + 1); if (e.key === "ArrowLeft") show(at - 1); };
   const box = h("div", { class: "viewer", role: "dialog", "aria-label": "Photo", onclick: (e) => { if (e.target === box) close(); } },
     h("button", { class: "btn quiet", onclick: close }, "Close"), img, said,
@@ -78,7 +78,7 @@ function viewer(ids, at, words = {}) {
   let from = null; // one finger only, and not while zoomed in: that drag is for looking around
   box.addEventListener("touchstart", (e) => { from = e.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01 ? e.touches[0] : null; }, { passive: true });
   box.addEventListener("touchend", (e) => { const to = e.changedTouches[0], step = from && ids.length > 1 ? swipe(to.clientX - from.clientX, to.clientY - from.clientY) : 0; from = null; if (step) show(at + step); }, { passive: true });
-  addEventListener("keydown", keys); show(at); document.body.append(box); box.querySelector("button").focus();
+  addEventListener("keydown", keys); addEventListener("hashchange", close); show(at); document.body.append(box); box.querySelector("button").focus();
 }
 
 const face = (p, size = "") => {
