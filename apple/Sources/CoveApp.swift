@@ -1,0 +1,88 @@
+import SwiftUI
+
+@main @MainActor
+struct CoveApp: App {
+    @State private var store = Store()
+    var body: some Scene {
+        WindowGroup {
+            Group {
+                switch store.screen {
+                case .loading: ProgressView()
+                case .door: Door()
+                case .welcome: Welcome()
+                case .home: Home()
+                }
+            }
+            .environment(store)
+            .tint(Color(red: 0.04, green: 0.38, blue: 0.76))
+            .task { await store.start() }
+            .alert("That didn't work", isPresented: Binding(get: { store.error != nil }, set: { if !$0 { store.error = nil } })) {
+                Button("OK", role: .cancel) {}
+            } message: { Text(store.error ?? "") }
+        }
+    }
+}
+
+@MainActor @Observable
+final class Store {
+    enum Screen { case loading, door, welcome, home }
+    var screen = Screen.loading
+    var posts: [Post] = []
+    var more = false
+    var error: String?
+
+    /// Runs one thing and shows what went wrong in plain words.
+    func attempt(_ work: @MainActor () async throws -> Void) async {
+        do { try await work() }
+        catch let problem as Problem where problem.status == 401 { await leave() }
+        catch is CancellationError {}
+        catch { self.error = error.localizedDescription }
+    }
+
+    func start() async {
+        guard await API.shared.signedIn else { screen = .door; return }
+        await attempt { try await enter() }
+        if screen == .loading { screen = .door }
+    }
+
+    func enter() async throws {
+        let me: Me = try await API.shared.get("/me")
+        if me.new == true { screen = .welcome; return }
+        try await reload()
+        screen = .home
+    }
+
+    func reload() async throws {
+        let feed: Feed = try await API.shared.get("/feed")
+        posts = feed.posts
+        more = feed.more
+    }
+
+    func older() async {
+        guard let last = posts.last?.id else { return }
+        await attempt {
+            let feed: Feed = try await API.shared.get("/feed?before=\(last)")
+            posts += feed.posts
+            more = feed.more
+        }
+    }
+
+    /// Changes something, then reads that one post again so older pages stay put.
+    func change(_ id: Int, _ method: String, _ path: String, _ body: [String: Any]? = nil) async {
+        await attempt {
+            _ = try await API.shared.call(method, path, body)
+            let post: Post = try await API.shared.get("/posts/\(id)")
+            swap(in: post)
+        }
+    }
+
+    private func swap(in post: Post) {
+        posts = posts.map { $0.id == post.id ? post : $0 }
+    }
+
+    func leave() async {
+        await API.shared.signOut()
+        posts = []
+        screen = .door
+    }
+}
