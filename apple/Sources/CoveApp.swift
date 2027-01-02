@@ -23,6 +23,7 @@ struct CoveApp: App {
                         Home().tabItem { Label("Home", systemImage: "house") }.tag("home")
                         FriendsList().tabItem { Label("Friends", systemImage: "person.2") }.tag("friends")
                         ChatList().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }.tag("chat")
+                        EventsList().tabItem { Label("Events", systemImage: "calendar") }.tag("events")
                     }
                 }
             }

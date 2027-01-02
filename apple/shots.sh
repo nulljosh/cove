@@ -17,6 +17,8 @@ as ben POST /posts '{"body":"Tide is out. Walking the flats at six if anyone wan
 as ana POST /posts '{"body":"Made too much soup again. Bring a jar."}'
 as ben POST /messages/ana '{"body":"Saving a jar for you."}'
 
+as ben POST /events "{\"title\":\"Soup night\",\"place\":\"Ben's porch\",\"note\":\"Bring a jar.\",\"at\":$(( ($(date +%s) + 172800) * 1000 )),\"guests\":[\"ana\"]}"
+
 DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 d=json.load(sys.stdin)["devices"]
 print([x["udid"] for k in sorted(d) if "iOS-26" in k for x in d[k] if x["name"].startswith("iPhone")][-1])')
@@ -31,3 +33,4 @@ shot door home ""
 shot home home dev:u-ana 45   # the first signed-in start on a cold simulator is slow
 shot friends friends dev:u-ana
 shot chat chat dev:u-ana
+shot events events dev:u-ana
