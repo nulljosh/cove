@@ -25,9 +25,9 @@ xcrun simctl install "$DEVICE" "$APP"
 shot() { # name, tab, token
   xcrun simctl terminate "$DEVICE" com.heyitsmejosh.cove 2> /dev/null || true
   SIMCTL_CHILD_COVE_LOCAL=$URL SIMCTL_CHILD_COVE_TAB=$2 SIMCTL_CHILD_COVE_TOKEN=$3 xcrun simctl launch "$DEVICE" com.heyitsmejosh.cove > /dev/null
-  sleep 12; xcrun simctl io "$DEVICE" screenshot "$OUT/$1.png"
+  sleep "${4:-12}"; xcrun simctl io "$DEVICE" screenshot "$OUT/$1.png"
 }
 shot door home ""
-shot home home dev:u-ana
+shot home home dev:u-ana 45   # the first signed-in start on a cold simulator is slow
 shot friends friends dev:u-ana
 shot chat chat dev:u-ana
