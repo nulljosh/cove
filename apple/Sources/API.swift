@@ -39,7 +39,18 @@ actor API {
     private struct Session: Codable { let access_token: String; let refresh_token: String }
     private var session = Vault.load().flatMap { try? JSONDecoder().decode(Session.self, from: $0) }
     private var refreshing: Task<Void, Error>?
-    private let auth = "https://api.jaybulb.com", cove = "https://cove.jaybulb.com/api"
+    private let auth = "https://api.jaybulb.com"
+    private var cove = "https://cove.jaybulb.com/api"
+
+#if DEBUG
+    // For screenshots only (shots.sh): talk to dev.mjs as a made-up person. Not in the store build.
+    private init() {
+        let env = ProcessInfo.processInfo.environment
+        guard let local = env["COVE_LOCAL"] else { return }
+        cove = local + "/api"
+        session = env["COVE_TOKEN"].map { Session(access_token: $0, refresh_token: "none") }
+    }
+#endif
 
     var signedIn: Bool { session != nil }
     func signOut() { session = nil; Vault.save(nil) }

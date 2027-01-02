@@ -4,3 +4,4 @@ node_modules/
 apple/*.xcodeproj/
 build/
 apple/dd/
+apple/dd-sim/
