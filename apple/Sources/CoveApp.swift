@@ -4,6 +4,14 @@ import SwiftUI
 struct CoveApp: App {
     @State private var store = Store()
     @State private var tab = CoveApp.firstTab
+    /// For screenshots (shots.sh): a sheet to have open from the start. Always false in the store build.
+    static func opens(_ sheet: String) -> Bool {
+#if DEBUG
+        ProcessInfo.processInfo.environment["COVE_OPEN"] == sheet
+#else
+        false
+#endif
+    }
     private static var firstTab: String {
 #if DEBUG
         ProcessInfo.processInfo.environment["COVE_TAB"] ?? "home"

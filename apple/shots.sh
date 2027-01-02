@@ -18,6 +18,8 @@ as ana POST /posts '{"body":"Made too much soup again. Bring a jar."}'
 as ben POST /messages/ana '{"body":"Saving a jar for you."}'
 
 as ben POST /events "{\"title\":\"Soup night\",\"place\":\"Ben's porch\",\"note\":\"Bring a jar.\",\"at\":$(( ($(date +%s) + 172800) * 1000 )),\"guests\":[\"ana\"]}"
+as ben POST /posts/2/like
+as ben POST /posts/2/replies '{"body":"I have two jars."}'
 
 DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys
 d=json.load(sys.stdin)["devices"]
@@ -26,7 +28,7 @@ xcrun simctl boot "$DEVICE"; xcrun simctl bootstatus "$DEVICE" > /dev/null
 xcrun simctl install "$DEVICE" "$APP"
 shot() { # name, tab, token
   xcrun simctl terminate "$DEVICE" com.heyitsmejosh.cove 2> /dev/null || true
-  SIMCTL_CHILD_COVE_LOCAL=$URL SIMCTL_CHILD_COVE_TAB=$2 SIMCTL_CHILD_COVE_TOKEN=$3 xcrun simctl launch "$DEVICE" com.heyitsmejosh.cove > /dev/null
+  SIMCTL_CHILD_COVE_OPEN=${COVE_OPEN:-} SIMCTL_CHILD_COVE_LOCAL=$URL SIMCTL_CHILD_COVE_TAB=$2 SIMCTL_CHILD_COVE_TOKEN=$3 xcrun simctl launch "$DEVICE" com.heyitsmejosh.cove > /dev/null
   sleep "${4:-12}"; xcrun simctl io "$DEVICE" screenshot "$OUT/$1.png"
 }
 shot door home ""
@@ -34,3 +36,4 @@ shot home home dev:u-ana 45   # the first signed-in start on a cold simulator is
 shot friends friends dev:u-ana
 shot chat chat dev:u-ana
 shot events events dev:u-ana
+COVE_OPEN=news shot news home dev:u-ana
