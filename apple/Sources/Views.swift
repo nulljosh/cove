@@ -153,6 +153,7 @@ struct PostRow: View {
     let post: Post
     @State private var reply = ""
     @State private var blocking = false
+    @State private var deleting = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -163,7 +164,7 @@ struct PostRow: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if !post.mine { safety }
+                if post.mine { own } else { safety }
             }
             if !post.body.isEmpty { Text(post.body) }
             ForEach(post.photos, id: \.self) { Photo(id: $0, words: post.photoWords?[$0]) }
@@ -177,6 +178,11 @@ struct PostRow: View {
             ForEach(post.replies) { r in
                 Text("\(Text(r.author.display).bold()) \(r.body)").font(.subheadline)
                     .contextMenu {
+                        if r.mine || post.mine {
+                            Button("Delete reply", systemImage: "trash", role: .destructive) {
+                                Task { await store.change(post.id, "DELETE", "/posts/\(post.id)/replies/\(r.id)") }
+                            }
+                        }
                         if !r.mine { Reasons { reason in Task { await report("reply", r.id, reason) } } }
                     }
             }
@@ -202,6 +208,16 @@ struct PostRow: View {
                     }
                 }
             }
+        }
+    }
+
+    private var own: some View {
+        Menu {
+            Button("Delete post", systemImage: "trash", role: .destructive) { deleting = true }
+        } label: { Label("Your post", systemImage: "ellipsis").labelStyle(.iconOnly) }
+        .buttonStyle(.borderless)
+        .confirmationDialog("Delete this post? It's gone for good.", isPresented: $deleting, titleVisibility: .visible) {
+            Button("Delete", role: .destructive) { Task { await store.remove(post.id) } }
         }
     }
 
