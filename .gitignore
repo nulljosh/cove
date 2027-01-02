@@ -1,3 +1,4 @@
 .dev.db*
 .wrangler/
 node_modules/
+apple/*.xcodeproj/

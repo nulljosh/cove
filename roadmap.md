@@ -64,6 +64,10 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 
 ## Then
 - [ ] Real iPhone and Android apps
+  - [x] iPhone, first slice: sign in, feed, post, like, reply, report, block (2027-01-01)
+  - [ ] iPhone: friends, photos on posts, chat
+  - [ ] iPhone on TestFlight, then the App Store
+  - [ ] Android
 - [x] Forgotten password (2027-01-01)
 - [x] Change password from your own page (2027-01-01)
 - [ ] Sign in with Apple, once jaybulb-api has it on the web

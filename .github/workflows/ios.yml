@@ -1,0 +1,22 @@
+name: ios
+on:
+  push:
+    branches: [main]
+    paths: ["apple/**", ".github/workflows/ios.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["apple/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen
+      - run: cd apple && xcodegen && xcodebuild -project Cove.xcodeproj -scheme Cove -destination 'generic/platform=iOS Simulator' -quiet CODE_SIGNING_ALLOWED=NO build
