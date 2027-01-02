@@ -39,7 +39,7 @@ struct FriendsList: View {
                 }
                 Section("Friends") {
                     ForEach(people.friends, id: \.self) { p in
-                        NavigationLink(p.display) { Conversation(person: p) }
+                        NavigationLink(p.display) { PersonPage(person: p) }
                             .swipeActions {
                                 Button("Unfriend", role: .destructive) { change("DELETE", p) }
                             }

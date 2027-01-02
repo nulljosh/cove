@@ -37,3 +37,4 @@ shot friends friends dev:u-ana
 shot chat chat dev:u-ana
 shot events events dev:u-ana
 COVE_OPEN=news shot news home dev:u-ana
+COVE_OPEN=person shot person home dev:u-ana

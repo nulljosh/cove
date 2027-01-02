@@ -68,6 +68,7 @@ struct Home: View {
     @Environment(Store.self) private var store
     @State private var writing = false
     @State private var news = CoveApp.opens("news")
+    @State private var visiting = CoveApp.opens("person")
 
     var body: some View {
         NavigationStack {
@@ -101,6 +102,21 @@ struct Home: View {
             }
             .sheet(isPresented: $writing) { Write() }
             .sheet(isPresented: $news) { NewsList() }
+            // Only opened by shots.sh, with its made-up Ben.
+            .sheet(isPresented: $visiting) { Visit(person: Person(handle: "ben", name: "Ben Okafor")) }
+        }
+    }
+}
+
+/// A person page in a sheet, reached by tapping their name.
+struct Visit: View {
+    @Environment(\.dismiss) private var dismiss
+    let person: Person
+
+    var body: some View {
+        NavigationStack {
+            PersonPage(person: person)
+                .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
     }
 }
@@ -156,6 +172,8 @@ struct Write: View {
 struct PostRow: View {
     @Environment(Store.self) private var store
     let post: Post
+    var onTheirPage = false
+    @State private var visiting = false
     @State private var reply = ""
     @State private var blocking = false
     @State private var deleting = false
@@ -164,7 +182,12 @@ struct PostRow: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 VStack(alignment: .leading) {
-                    Text(post.author.display).font(.headline)
+                    if onTheirPage {
+                        Text(post.author.display).font(.headline)
+                    } else {
+                        Button { visiting = true } label: { Text(post.author.display).font(.headline).foregroundStyle(Color.primary) }
+                            .buttonStyle(.borderless)
+                    }
                     Text(Date(timeIntervalSince1970: post.at / 1000), format: .relative(presentation: .named))
                         .font(.caption).foregroundStyle(.secondary)
                 }
@@ -210,10 +233,12 @@ struct PostRow: View {
                     await store.attempt {
                         _ = try await API.shared.call("POST", "/blocks/\(post.author.handle ?? "")")
                         try await store.reload()
+                        store.theirs.removeAll { $0.author.handle == post.author.handle }
                     }
                 }
             }
         }
+        .sheet(isPresented: $visiting) { Visit(person: post.author) }
     }
 
     private var own: some View {
