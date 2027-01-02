@@ -50,6 +50,8 @@ final class Store {
     enum Screen { case loading, door, welcome, home }
     var screen = Screen.loading
     var posts: [Post] = []
+    /// The posts on the person page that's open.
+    var theirs: [Post] = []
     var more = false
     var error: String?
 
@@ -102,16 +104,19 @@ final class Store {
         await attempt {
             _ = try await API.shared.call("DELETE", "/posts/\(id)")
             posts = posts.filter { $0.id != id }
+            theirs = theirs.filter { $0.id != id }
         }
     }
 
     private func swap(in post: Post) {
         posts = posts.map { $0.id == post.id ? post : $0 }
+        theirs = theirs.map { $0.id == post.id ? post : $0 }
     }
 
     func leave() async {
         await API.shared.signOut()
         posts = []
+        theirs = []
         screen = .door
     }
 }
