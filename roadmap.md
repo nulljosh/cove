@@ -68,7 +68,8 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
   - [x] iPhone: friends and chat (2027-01-01)
   - [x] iPhone: add photos to a post (2027-01-02)
   - [x] iPhone: app icon (2027-01-02)
-  - [ ] iPhone on TestFlight, then the App Store
+  - [x] iPhone on TestFlight (2027-01-02): upload with scripts/appstore.sh and `asc builds upload --app 6855395894`
+  - [ ] iPhone on the App Store
   - [ ] Android
 - [x] Forgotten password (2027-01-01)
 - [x] Change password from your own page (2027-01-01)
