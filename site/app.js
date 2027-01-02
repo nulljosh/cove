@@ -2,6 +2,7 @@
 import { createClient } from "./spark.js";
 import { parts } from "./links.js";
 import { ics } from "./ics.js";
+import { swipe } from "./swipe.js";
 import { draftKey, chatDraftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -73,6 +74,9 @@ function viewer(ids, at, words = {}) {
   const box = h("div", { class: "viewer", role: "dialog", "aria-label": "Photo", onclick: (e) => { if (e.target === box) close(); } },
     h("button", { class: "btn quiet", onclick: close }, "Close"), img, said,
     ids.length > 1 && h("div", { class: "end" }, h("button", { class: "btn quiet", onclick: () => show(at - 1) }, "Back"), h("button", { class: "btn quiet", onclick: () => show(at + 1) }, "Next")));
+  let from = null; // one finger only, and not while zoomed in: that drag is for looking around
+  box.addEventListener("touchstart", (e) => { from = e.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01 ? e.touches[0] : null; }, { passive: true });
+  box.addEventListener("touchend", (e) => { const to = e.changedTouches[0], step = from && ids.length > 1 ? swipe(to.clientX - from.clientX, to.clientY - from.clientY) : 0; from = null; if (step) show(at + step); }, { passive: true });
   addEventListener("keydown", keys); show(at); document.body.append(box); box.querySelector("button").focus();
 }
 

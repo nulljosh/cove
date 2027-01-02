@@ -142,7 +142,7 @@ img.gone { visibility: hidden; }
 .thumb .link { margin: 0; font-size: 13px; }
 .end .grow { flex: 1; text-align: right; }
 .end.center { justify-content: center; }
-.viewer { position: fixed; inset: 0; z-index: 20; background: #050c12ee; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: 12px; padding: 16px; }
+.viewer { position: fixed; inset: 0; z-index: 20; background: #050c12ee; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; align-items: center; gap: 12px; padding: 16px; touch-action: pinch-zoom; }
 .viewer img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 8px; }
 .viewer .btn.quiet { color: #fff; box-shadow: inset 0 0 0 1.5px #ffffff55; }
 .viewer .btn.quiet:hover { background: #ffffff22; }
