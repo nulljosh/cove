@@ -51,6 +51,7 @@ The road to "Facebook level", in order. Each pass takes the top unchecked item, 
 - [x] Guests hear in News when an event's time or place changes
 - [x] Invite answers in News
 - [x] Poll answers in News, and a Close friends filter on the feed (still newest first)
+- [x] Swipe between photos on a phone (2027-01-01)
 
 ## Before anyone real signs up
 - [x] First deploy: D1, cove.jaybulb.com (2027-01-01)
