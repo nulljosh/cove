@@ -3,6 +3,7 @@ import { createClient } from "./spark.js";
 import { parts } from "./links.js";
 import { ics } from "./ics.js";
 import { swipe } from "./swipe.js";
+import { freshen } from "./fresh.js";
 import { draftKey, chatDraftKey, readDraft, saveDraft, clearDrafts } from "./draft.js";
 
 const DEV = ["localhost", "127.0.0.1"].includes(location.hostname);
@@ -730,6 +731,11 @@ async function start() {
 }
 if (/^#\/i\/[0-9a-f]{32}$/.test(location.hash)) sessionStorage.coveInvite = location.hash.slice(4); // keep it through sign-in
 addEventListener("hashchange", () => { if (me) recovering = false; if (!recovering) route(); }); // the menu still works while changing it
+let hiddenAt = 0;
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (me && !recovering && hiddenAt && freshen({ away: Date.now() - hiddenAt, scrolled: scrollY, busy: !!document.querySelector(".viewer, form img, details[open], .pollmake:not([hidden])"), fields: [...app.querySelectorAll("textarea, input:not([type=file])")] })) route();
+});
 sb.auth.onAuthStateChange?.((event) => { if (event === "PASSWORD_RECOVERY") { recovering = true; me = null; newPassword(); } });
 start();
 if ("serviceWorker" in navigator && location.hostname !== "localhost") navigator.serviceWorker.register("/sw.js").catch(() => {}); // not in dev, where a kept copy only gets in the way
