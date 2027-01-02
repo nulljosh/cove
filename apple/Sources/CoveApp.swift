@@ -89,6 +89,13 @@ final class Store {
         }
     }
 
+    func remove(_ id: Int) async {
+        await attempt {
+            _ = try await API.shared.call("DELETE", "/posts/\(id)")
+            posts = posts.filter { $0.id != id }
+        }
+    }
+
     private func swap(in post: Post) {
         posts = posts.map { $0.id == post.id ? post : $0 }
     }
