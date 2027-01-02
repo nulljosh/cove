@@ -1,3 +1,4 @@
+import PhotosUI
 import SwiftUI
 
 struct Door: View {
@@ -104,14 +105,20 @@ struct Write: View {
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
     @State private var sending = false
+    @State private var chosen: [PhotosPickerItem] = []
     @FocusState private var focused: Bool
 
     var body: some View {
         NavigationStack {
-            TextEditor(text: $text)
-                .focused($focused)
+            VStack(alignment: .leading) {
+                TextEditor(text: $text)
+                    .focused($focused)
+                    .accessibilityLabel("Write a post")
+                PhotosPicker(selection: $chosen, maxSelectionCount: 4, matching: .images) {
+                    Label(chosen.isEmpty ? "Add photos" : "Change photos (\(chosen.count) picked)", systemImage: "photo")
+                }
+            }
                 .padding()
-                .accessibilityLabel("Write a post")
                 .navigationTitle("New post")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -121,14 +128,19 @@ struct Write: View {
                             sending = true
                             Task {
                                 await store.attempt {
-                                    _ = try await API.shared.call("POST", "/posts", ["body": text])
+                                    var photos: [String] = []
+                                    for item in chosen {
+                                        guard let data = try await item.loadTransferable(type: Data.self), let jpeg = UIImage(data: data)?.smallJPEG() else { throw Problem(errorDescription: "One of those photos couldn't be read.") }
+                                        photos.append(try await API.shared.upload(jpeg))
+                                    }
+                                    _ = try await API.shared.call("POST", "/posts", ["body": text, "photos": photos])
                                     dismiss()
                                     try await store.reload()
                                 }
                                 sending = false
                             }
                         }
-                        .disabled(sending || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(sending || (chosen.isEmpty && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
                     }
                 }
                 .onAppear { focused = true }
@@ -220,5 +232,19 @@ struct Photo: View {
         .clipShape(RoundedRectangle(cornerRadius: 10))
         .accessibilityLabel(words ?? "Photo")
         .task(id: id) { image = (try? await API.shared.call("GET", "/photos/\(id)")).flatMap(UIImage.init) }
+    }
+}
+
+extension UIImage {
+    /// Redrawn smaller before it leaves the phone, which also drops where and when it was taken.
+    func smallJPEG(longest: CGFloat = 1600) -> Data? {
+        let scale = min(1, longest / max(size.width, size.height, 1))
+        let new = CGSize(width: size.width * scale, height: size.height * scale)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: new, format: format).jpegData(withCompressionQuality: 0.82) { _ in
+            draw(in: CGRect(origin: .zero, size: new))
+        }
     }
 }
