@@ -1,7 +1,10 @@
 import Foundation
 import Security
 
-struct Person: Codable, Hashable { let handle: String?; let name: String? }
+struct Person: Codable, Hashable {
+    let handle: String?; let name: String?
+    var display: String { name ?? handle ?? "Someone" }
+}
 struct Reply: Codable, Identifiable { let id: Int; let body: String; let author: Person; let mine: Bool }
 struct Post: Codable, Identifiable {
     let id: Int; let body: String; let at: Double; let author: Person; let mine: Bool
