@@ -67,6 +67,7 @@ struct Welcome: View {
 struct Home: View {
     @Environment(Store.self) private var store
     @State private var writing = false
+    @State private var news = CoveApp.opens("news")
 
     var body: some View {
         NavigationStack {
@@ -92,10 +93,14 @@ struct Home: View {
                     } label: { Label("Menu", systemImage: "line.3.horizontal") }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button { news = true } label: { Label("News", systemImage: "bell") }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button { writing = true } label: { Label("Write a post", systemImage: "square.and.pencil") }
                 }
             }
             .sheet(isPresented: $writing) { Write() }
+            .sheet(isPresented: $news) { NewsList() }
         }
     }
 }
