@@ -3,6 +3,14 @@ import SwiftUI
 @main @MainActor
 struct CoveApp: App {
     @State private var store = Store()
+    @State private var tab = CoveApp.firstTab
+    private static var firstTab: String {
+#if DEBUG
+        ProcessInfo.processInfo.environment["COVE_TAB"] ?? "home"
+#else
+        "home"
+#endif
+    }
     var body: some Scene {
         WindowGroup {
             Group {
@@ -11,10 +19,10 @@ struct CoveApp: App {
                 case .door: Door()
                 case .welcome: Welcome()
                 case .home:
-                    TabView {
-                        Home().tabItem { Label("Home", systemImage: "house") }
-                        FriendsList().tabItem { Label("Friends", systemImage: "person.2") }
-                        ChatList().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }
+                    TabView(selection: $tab) {
+                        Home().tabItem { Label("Home", systemImage: "house") }.tag("home")
+                        FriendsList().tabItem { Label("Friends", systemImage: "person.2") }.tag("friends")
+                        ChatList().tabItem { Label("Chat", systemImage: "bubble.left.and.bubble.right") }.tag("chat")
                     }
                 }
             }
